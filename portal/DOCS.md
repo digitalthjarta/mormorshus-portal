@@ -7,7 +7,6 @@ Portalen pratar med Home Assistant via Supervisor och kan bara göra det som st�
 ## Inställningar
 
 - **Säsong**: `auto` (efter månad), `heat` eller `cool`. Byt här om vädret inte följer kalendern.
-- **Privat husinfo**: hela infosidor som inte ska ligga publikt på GitHub. Texten är Markdown.
 
 ## Hemliga värden i infosidorna
 

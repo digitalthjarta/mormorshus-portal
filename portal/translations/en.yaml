@@ -2,8 +2,5 @@ configuration:
   season:
     name: Season
     description: auto picks cooling in the summer months and heating otherwise. heat or cool forces the mode.
-  private_info:
-    name: Private house info
-    description: Info pages that should not live in the public repo, such as codes. The text is Markdown.
 network:
   8080/tcp: The portal's port on the Raspberry Pi. 80 lets the address work without a port number.

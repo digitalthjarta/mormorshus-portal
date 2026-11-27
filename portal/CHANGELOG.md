@@ -1,5 +1,8 @@
 # Ändringslogg
 
+## 0.2.2
+- Tog bort inställningen Privat husinfo; använd platshållare i infosidorna i stället
+
 ## 0.2.1
 - Ny text på sidan om källaren
 

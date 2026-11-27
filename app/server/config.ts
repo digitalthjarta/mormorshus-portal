@@ -33,7 +33,6 @@ export type PortalConfig = {
 
 export type AddonOptions = {
   season?: SeasonMode;
-  private_info: { title: string; text: string }[];
 };
 
 const ID = /^[a-z0-9_-]+$/;
@@ -120,13 +119,8 @@ export function loadConfig(path: string): PortalConfig {
 
 // /data/options.json is written by the Supervisor from the add-on's options in the HA UI.
 export function loadOptions(path: string): AddonOptions {
-  if (!existsSync(path)) return { private_info: [] };
+  if (!existsSync(path)) return {};
   const raw = JSON.parse(readFileSync(path, "utf8"));
   const season = ["auto", "heat", "cool"].includes(raw.season) ? (raw.season as SeasonMode) : undefined;
-  const private_info = Array.isArray(raw.private_info)
-    ? raw.private_info
-        .filter((p: any) => p?.title && p?.text)
-        .map((p: any) => ({ title: String(p.title), text: String(p.text) }))
-    : [];
-  return { season, private_info };
+  return { season };
 }

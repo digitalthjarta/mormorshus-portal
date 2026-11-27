@@ -12,7 +12,7 @@ const contentDir = process.env.CONTENT_DIR ?? join(root, "content");
 
 const cfg = loadConfig(join(contentDir, "portal.yaml"));
 const options = loadOptions(process.env.OPTIONS_PATH ?? "/data/options.json");
-const info = loadInfo(join(contentDir, "info"), options);
+const info = loadInfo(join(contentDir, "info"));
 
 let ha: HaClient;
 if (process.env.SUPERVISOR_TOKEN) {

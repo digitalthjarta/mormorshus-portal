@@ -17,7 +17,7 @@ function setup(month = 1) {
   const ha = createMockClient(mockStates(cfg));
   const app = createApp({
     cfg,
-    options: { private_info: [] },
+    options: {},
     ha,
     info: [],
     now: () => new Date(Date.UTC(2026, month - 1, 15, 12)),
@@ -131,11 +131,10 @@ test("a failing device is reported but the rest still run", async () => {
   assert.equal(ha.states.get("climate.mill_g3_kok")!.attributes.temperature, 20);
 });
 
-test("info pages load from markdown and add-on options", () => {
-  const pages = loadInfo(join(root, "content/info"), { private_info: [{ title: "Nyckelskåp", text: "Kod **1234**" }] });
-  assert.ok(pages.length >= 4);
-  const key = pages.find((p) => p.title === "Nyckelskåp");
-  assert.match(key!.html, /<strong>1234<\/strong>/);
+test("info pages load from markdown", () => {
+  const pages = loadInfo(join(root, "content/info"));
+  assert.ok(pages.length >= 5);
+  assert.equal(pages[0].slug, "valkommen");
 });
 
 test("placeholders survive markdown, in text and links, and are read from HA", async () => {
@@ -158,8 +157,8 @@ test("placeholders survive markdown, in text and links, and are read from HA", a
 
 test("info endpoint fills placeholders on each view", async () => {
   const ha = createMockClient([{ entity_id: "input_text.portal_kod_kallare", state: "4711", attributes: {} }]);
-  const info = loadInfo(join(root, "content/info"), { private_info: [] });
-  const app = createApp({ cfg, options: { private_info: [] }, ha, info });
+  const info = loadInfo(join(root, "content/info"));
+  const app = createApp({ cfg, options: {}, ha, info });
   let page = await (await app.request("/api/info/kallare")).json();
   assert.match(page.html, /4711/);
   assert.equal(page.placeholders, undefined);

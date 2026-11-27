@@ -1,5 +1,5 @@
 name: Mormorshus-portal
-version: "0.2.1"
+version: "0.2.2"
 slug: mormorshus_portal
 description: Enkel portal för gäster att styra värme och bredband och läsa om huset.
 url: https://github.com/digitalthjarta/mormorshus-portal
@@ -17,9 +17,5 @@ ports_description:
 watchdog: http://[HOST]:[PORT:8080]/healthz
 options:
   season: auto
-  private_info: []
 schema:
   season: list(auto|heat|cool)
-  private_info:
-    - title: str
-      text: str

@@ -2,7 +2,6 @@ import { readdirSync, readFileSync, existsSync } from "node:fs";
 import { join, basename } from "node:path";
 import { parse } from "yaml";
 import { marked } from "marked";
-import type { AddonOptions } from "./config.ts";
 import type { HaClient } from "./ha.ts";
 
 // html may contain placeholder tokens; fillPlaceholders() swaps them for live values.
@@ -17,7 +16,7 @@ export type InfoPage = {
 };
 
 // {{ input_text.kallarkod }} → state of that entity in Home Assistant, read on every view.
-// Content comes from the repo and the add-on options, both written by the owner, so the
+// Content comes from the repo, written by the owner, so the
 // rendered HTML is trusted. Values from HA are escaped.
 const PLACEHOLDER = /\{\{\s*([a-z_]+\.[a-z0-9_]+)\s*\}\}/g;
 const token = (i: number) => `PHX${i}XPH`;
@@ -60,7 +59,7 @@ export async function fillPlaceholders(page: InfoPage, ha: HaClient): Promise<st
   });
 }
 
-export function loadInfo(dir: string, options: AddonOptions): InfoPage[] {
+export function loadInfo(dir: string): InfoPage[] {
   const pages: InfoPage[] = [];
   if (existsSync(dir)) {
     for (const file of readdirSync(dir).filter((f) => f.endsWith(".md"))) {
@@ -76,8 +75,5 @@ export function loadInfo(dir: string, options: AddonOptions): InfoPage[] {
       });
     }
   }
-  options.private_info.forEach((p, i) => {
-    pages.push({ slug: `husinfo-${i + 1}`, title: p.title, icon: "key", order: 50 + i, ...renderMarkdown(p.text) });
-  });
   return pages.sort((a, b) => a.order - b.order || a.title.localeCompare(b.title, "sv"));
 }
