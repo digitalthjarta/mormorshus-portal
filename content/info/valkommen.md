@@ -17,4 +17,4 @@ order: 1
 4. Töm kyl och sopor.
 
 ## Kontakt
-Ring eller sms:a [namn] på [telefonnummer] om något krånglar.
+Ring eller sms:a Johan på [telefonnummer] om något krånglar.

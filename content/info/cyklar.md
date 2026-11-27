@@ -4,12 +4,7 @@ summary: Var cyklarna står, lås och pump
 icon: bike
 order: 30
 ---
-> Exempeltext. Byt ut mot er egen.
+Låna gärna cyklar hur mycket ni vill. Det finns mängder av trevliga vägar att cykla på.
 
-- Cyklarna står i källaren. Lås hänger ofta på cyklarna och nyckel.
-- Pump och lagningssats finns på hyllan till vänster.
-- Ställ tillbaka cyklarna och lås dem efter användning.
-- Hjälmar finns i olika storlekar i lådan vid dörren.
-
-## Säkert på vägen
-Använd lyse när det är mörkt. Lamporna laddas med USB-sladden i hallen.
+- Cyklarna står i källaren. Lås hänger ofta på cyklarna och nyckel sitt i låset. Kodlåset har kod **1916**.
+- Pump och lagningssats finns på oftast på hyvelbänken.

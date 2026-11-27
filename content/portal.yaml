@@ -81,6 +81,8 @@ presets:
     cool:
       - action: climate.set_temperature
         data: { entity_id: climate.varmepump, hvac_mode: cool, temperature: 21 }
+      - action: climate.set_hvac_mode
+        data: { entity_id: [climate.badrum, climate.mill_g3_kok], hvac_mode: "off" }
       - action: switch.turn_off
         data: { entity_id: switch.signify_netherlands_b_v_lom007_switch }
 
@@ -100,6 +102,8 @@ presets:
     cool:
       - action: climate.set_temperature
         data: { entity_id: climate.varmepump, hvac_mode: cool, temperature: 23 }
+      - action: climate.set_hvac_mode
+        data: { entity_id: [climate.badrum, climate.mill_g3_kok], hvac_mode: "off" }
       - action: switch.turn_off
         data: { entity_id: switch.signify_netherlands_b_v_lom007_switch }
 
@@ -119,6 +123,8 @@ presets:
     cool:
       - action: climate.set_temperature
         data: { entity_id: climate.varmepump, hvac_mode: cool, temperature: 25 }
+      - action: climate.set_hvac_mode
+        data: { entity_id: [climate.badrum, climate.mill_g3_kok], hvac_mode: "off" }
       - action: switch.turn_off
         data: { entity_id: switch.signify_netherlands_b_v_lom007_switch }
 
