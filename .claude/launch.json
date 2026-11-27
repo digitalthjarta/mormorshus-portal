@@ -1,0 +1,6 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    { "name": "portal", "runtimeExecutable": "node", "runtimeArgs": ["app/server/main.ts"], "port": 8080 }
+  ]
+}

@@ -1,0 +1,9 @@
+configuration:
+  season:
+    name: Säsong
+    description: auto väljer kyla under sommarmånaderna och värme resten av året. heat eller cool tvingar läget.
+  private_info:
+    name: Privat husinfo
+    description: Infosidor som inte ska ligga i det publika repot, till exempel koder. Texten är Markdown.
+network:
+  8080/tcp: Portalens port på Raspberry Pi:n. 80 gör att adressen fungerar utan portnummer.

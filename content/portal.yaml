@@ -1,0 +1,106 @@
+# Portalens konfiguration. Ändra här, höj version i portal/config.yaml och pusha.
+#
+# Entity-ID:n nedan är EXEMPEL. Byt till dina riktiga under
+# Inställningar → Enheter och tjänster → Entiteter i Home Assistant.
+
+house_name: Mormorshus
+public_url: http://portal.mormorshus/
+timezone: Europe/Stockholm
+
+# Paus mellan HA-anropen när en preset sätts (ms). Vissa värmepumpar (IR, moln)
+# tappar kommandon som kommer för tätt.
+step_delay_ms: 400
+
+season:
+  # auto = efter månad. Kan också tvingas från tilläggets inställningar i HA.
+  mode: auto
+  cool_months: [6, 7, 8]
+
+# Visas under värmeknapparna.
+climate:
+  - entity: climate.varmepump
+    name: Värmepump
+  - entity: climate.golvvarme
+    name: Golvvärme
+  - entity: climate.element
+    name: Element
+
+# Visas i sidhuvudet.
+sensors:
+  - entity: sensor.temperatur_inne
+    name: Inne
+  - entity: sensor.temperatur_ute
+    name: Ute
+
+# Varje preset sätter allt på en gång. "heat" används på vintern, "cool" på sommaren.
+# Saknas en av dem används den andra.
+# Tillåtna actions: alla HA-tjänster, men bara de som står här kan anropas från portalen.
+# Portalen visar en preset som aktiv när HA:s läge stämmer med alla rader.
+presets:
+  - id: av
+    name: Av
+    description: Huset står tomt
+    icon: power
+    heat:
+      # Frostskydd: låt värmepumpen hålla lägsta värme i stället för att stänga av helt,
+      # så att inga rör fryser när huset står tomt.
+      - action: climate.set_temperature
+        data: { entity_id: climate.varmepump, hvac_mode: heat, temperature: 10 }
+      - action: climate.set_hvac_mode
+        data: { entity_id: climate.golvvarme, hvac_mode: "off" }
+      - action: climate.set_hvac_mode
+        data: { entity_id: climate.element, hvac_mode: "off" }
+    cool:
+      - action: climate.set_hvac_mode
+        data: { entity_id: [climate.varmepump, climate.golvvarme, climate.element], hvac_mode: "off" }
+
+  - id: kallare
+    name: Svalare
+    description: Bra för sömn
+    icon: snow
+    heat:
+      - action: climate.set_temperature
+        data: { entity_id: climate.varmepump, hvac_mode: heat, temperature: 19 }
+      - action: climate.set_temperature
+        data: { entity_id: climate.golvvarme, hvac_mode: heat, temperature: 20 }
+      - action: climate.set_temperature
+        data: { entity_id: climate.element, hvac_mode: heat, temperature: 18 }
+    cool:
+      - action: climate.set_temperature
+        data: { entity_id: climate.varmepump, hvac_mode: cool, temperature: 21 }
+
+  - id: normalt
+    name: Normalt
+    description: Behagligt för de flesta
+    icon: home
+    heat:
+      - action: climate.set_temperature
+        data: { entity_id: climate.varmepump, hvac_mode: heat, temperature: 21 }
+      - action: climate.set_temperature
+        data: { entity_id: climate.golvvarme, hvac_mode: heat, temperature: 22 }
+      - action: climate.set_temperature
+        data: { entity_id: climate.element, hvac_mode: heat, temperature: 20 }
+    cool:
+      - action: climate.set_temperature
+        data: { entity_id: climate.varmepump, hvac_mode: cool, temperature: 23 }
+
+  - id: varmare
+    name: Varmare
+    description: Extra mysigt
+    icon: sun
+    heat:
+      - action: climate.set_temperature
+        data: { entity_id: climate.varmepump, hvac_mode: heat, temperature: 23 }
+      - action: climate.set_temperature
+        data: { entity_id: climate.golvvarme, hvac_mode: heat, temperature: 24 }
+      - action: climate.set_temperature
+        data: { entity_id: climate.element, hvac_mode: heat, temperature: 22 }
+    cool:
+      - action: climate.set_temperature
+        data: { entity_id: climate.varmepump, hvac_mode: cool, temperature: 25 }
+
+broadband:
+  # Från integrationen bjare_fiber. Brytaren har days_left och end_date som attribut.
+  switch: switch.hem_bjare_fiber_hog_hastighet
+  total_days: 180
+  warn_days: 14

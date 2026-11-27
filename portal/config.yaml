@@ -1,0 +1,25 @@
+name: Mormorshus-portal
+version: "0.1.0"
+slug: mormorshus_portal
+description: Enkel portal för gäster att styra värme och bredband och läsa om huset.
+url: https://github.com/digitalthjarta/mormorshus-portal
+arch:
+  - aarch64
+image: ghcr.io/digitalthjarta/{arch}-mormorshus-portal
+init: false
+startup: application
+boot: auto
+homeassistant_api: true
+ports:
+  8080/tcp: 80
+ports_description:
+  8080/tcp: Portalen (http)
+watchdog: http://[HOST]:[PORT:8080]/healthz
+options:
+  season: auto
+  private_info: []
+schema:
+  season: list(auto|heat|cool)
+  private_info:
+    - title: str
+      text: str
