@@ -82,8 +82,15 @@ Tillägget lyssnar på port 80. Kolla att inget annat tillägg (till exempel NGI
 ### UniFi
 1. **Fast IP** för Raspberry Pi:n (DHCP-reservation).
 2. **Lokal DNS-post:** `portal.mormorshus` → Pi:ns IP (Settings → Policy Engine → DNS Records, eller motsvarande i din version).
-3. **Gäst-wifi:** tillåt gästnätet att nå Pi:ns IP på **TCP 80**, och inget annat på det interna nätet. Port 8123 (Home Assistant) ska fortsatt vara stängd för gäster. Gästklienterna måste använda gatewayen som DNS.
-4. Skriv ut QR-koden från `http://portal.mormorshus/qr` och sätt upp den i huset. `.mormorshus` är ingen riktig toppdomän, så en mobil kan tolka adressen som en sökning om man skriver in den utan `http://`.
+3. **Gäst-wifi, brandväggsregel:** Policy Engine → Create Policy:
+   - Source: zon *Hotspot*, nätet *mh-guest*, port *Any*.
+   - Action: *Allow*, med *Auto Allow Return Traffic* ibockad.
+   - Destination: zon *Internal*, IP `192.168.40.14`, port *80* (HTTP), protokoll *TCP*.
+   - **Connection State: *All*.** Står den på *Return Traffic* släpps nya anslutningar aldrig igenom.
+
+   Allt annat från gästnätet till det interna nätet blockeras som förut. Port 8123 (Home Assistant) ska fortsatt vara stängd för gäster. Gästklienterna måste använda gatewayen som DNS.
+4. **Gäst-wifi, hotspot-spärren:** under Hotspot Manager → Settings → *Post-Authorization Restrictions*, ta bort `192.168.0.0/16`. Spärren stoppar trafiken redan i accesspunkterna, före brandväggen, så att inget syns i Insights. Den gäller även när landningssidan är avstängd. Det är säkert att ta bort den, eftersom zonbrandväggen ändå blockerar allt utom regeln ovan.
+5. Skriv ut QR-koden från `http://portal.mormorshus/qr` och sätt upp den i huset. `.mormorshus` är ingen riktig toppdomän, så en mobil kan tolka adressen som en sökning om man skriver in den utan `http://`.
 
 ### Testa
 - Privat wifi: `http://portal.mormorshus` fungerar.
