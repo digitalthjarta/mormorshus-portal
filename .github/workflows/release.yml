@@ -8,6 +8,7 @@ on:
     branches: [main]
     paths:
       - portal/config.yaml
+      - .github/workflows/release.yml
   workflow_dispatch:
 
 permissions:
@@ -36,7 +37,8 @@ jobs:
 
       - name: Läs version
         id: version
-        run: echo "version=$(sed -n 's/^version: "\(.*\)"$/\1/p' portal/config.yaml)" >> "$GITHUB_OUTPUT"
+        run: |
+          echo "version=$(sed -n 's/^version: "\(.*\)"$/\1/p' portal/config.yaml)" >> "$GITHUB_OUTPUT"
 
       - uses: docker/login-action@v3
         with:
