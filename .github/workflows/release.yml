@@ -92,4 +92,3 @@ jobs:
           exclude-tags: latest
           delete-untagged: true
           delete-partial-images: true
-          dry-run: true
