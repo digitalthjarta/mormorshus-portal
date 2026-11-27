@@ -80,3 +80,16 @@ jobs:
           v="${{ steps.version.outputs.version }}"
           notes=$(awk -v v="## $v" '$0==v{f=1;next} /^## /{f=0} f' portal/CHANGELOG.md)
           gh release create "v$v" --title "v$v" --notes "${notes:-Version $v}"
+
+      # Behåller de tre senaste versionerna i ghcr.io och raderar resten, även otaggade delar.
+      # Actionen förstår att en image består av flera delar (plattform, attestering),
+      # så den raderar aldrig en del som en kvarvarande version behöver.
+      - name: Rensa gamla images
+        uses: dataaxiom/ghcr-cleanup-action@v1
+        with:
+          package: aarch64-mormorshus-portal
+          keep-n-tagged: 3
+          exclude-tags: latest
+          delete-untagged: true
+          delete-partial-images: true
+          dry-run: true
