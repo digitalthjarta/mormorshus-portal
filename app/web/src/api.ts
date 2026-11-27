@@ -4,7 +4,7 @@ export type Status = {
   seasonAuto: boolean;
   activePreset: string | null;
   presets: { id: string; name: string; description?: string; icon?: string }[];
-  climate: { name: string; available: boolean; mode: string | null; current: number | null; target: number | null }[];
+  climate: { id: number; name: string; available: boolean; mode: string | null; current: number | null; target: number | null }[];
   sensors: { name: string; value: string | null; unit: string | null }[];
   broadband: {
     available: boolean;
@@ -42,5 +42,6 @@ export const api = {
   info: () => get<InfoSummary[]>("/api/info"),
   page: (slug: string) => get<InfoPage>(`/api/info/${encodeURIComponent(slug)}`),
   preset: (id: string) => post(`/api/preset/${encodeURIComponent(id)}`),
+  climate: (id: number, on: boolean) => post(`/api/climate/${id}`, { on }),
   broadband: (on: boolean) => post("/api/broadband", { on }),
 };

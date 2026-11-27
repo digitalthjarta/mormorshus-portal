@@ -82,6 +82,21 @@ function Heat({ status, refresh }: { status: Status; refresh: () => Promise<void
     }
   };
 
+  const [switching, setSwitching] = useState<number | null>(null);
+  const toggle = async (id: number, name: string, on: boolean) => {
+    if (switching != null || pending) return;
+    setSwitching(id);
+    setMessage(null);
+    try {
+      await api.climate(id, on);
+    } catch (e) {
+      setMessage({ ok: false, text: e instanceof Error ? `${name}: ${e.message}` : "Något gick fel" });
+    } finally {
+      await refresh();
+      setSwitching(null);
+    }
+  };
+
   return (
     <section>
       <div class="section-head">
@@ -113,22 +128,29 @@ function Heat({ status, refresh }: { status: Status; refresh: () => Promise<void
       {!!status.climate.length && (
         <div class="card list">
           <h3>Just nu</h3>
-          {status.climate.map((c) => (
-            <div class="row" key={c.name}>
-              <span>{c.name}</span>
-              <span class="row-value">
-                {!c.available ? <span class="muted">Ej tillgänglig</span> : (
-                  <>
-                    {c.current != null && <span>{fmt(c.current)}°</span>}
-                    {c.mode !== "off" && c.target != null && <span class="muted"> → {fmt(c.target)}°</span>}
-                    <span class="tag">{modeLabel[c.mode ?? ""] ?? c.mode}</span>
-                  </>
-                )}
-              </span>
-            </div>
-          ))}
+          {status.climate.map((c) => {
+            const on = c.available && c.mode !== "off";
+            const busy = switching === c.id;
+            return (
+              <button class="row toggle-row" key={c.id} role="switch" aria-checked={on}
+                disabled={!c.available || busy || !!pending} onClick={() => toggle(c.id, c.name, !on)}>
+                <span>{c.name}</span>
+                <span class="row-value">
+                  {!c.available ? <span class="muted">Ej tillgänglig</span> : (
+                    <>
+                      {c.current != null && <span>{fmt(c.current)}°</span>}
+                      {on && c.target != null && <span class="muted"> → {fmt(c.target)}°</span>}
+                      {on && c.mode !== "on" && <span class="tag">{modeLabel[c.mode ?? ""] ?? c.mode}</span>}
+                    </>
+                  )}
+                  <span class={`switch ${on ? "on" : ""}`}>{busy ? <span class="spinner" /> : <span class="knob" />}</span>
+                </span>
+              </button>
+            );
+          })}
         </div>
       )}
+      <p class="note">Tryck på en rad för att slå på eller av just den.</p>
     </section>
   );
 }

@@ -2,7 +2,7 @@
 
 En mobilanpassad sida för gäster i fritidshuset. Den visar tre flikar:
 
-- **Värme:** fyra lägen (Av, Svalare, Normalt, Varmare) som ställer in värmepump, golvvärme och element på en gång. Kyla på sommaren, värme resten av året.
+- **Värme:** fyra lägen (Av, Svalare, Normalt, Varmare) som ställer in värmepump, golvvärme och kök på en gång. Kyla på sommaren, värme resten av året. Varje enhet under "Just nu", även elementet i sovrummet, kan också slås på och av för sig.
 - **Bredband:** slå på och av snabbt bredband (Bjäre Fibersurf Säsong) och se hur många dagar som är kvar.
 - **Info:** instruktioner för diskmaskin, tvättmaskin, cyklar och annat.
 

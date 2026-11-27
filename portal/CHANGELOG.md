@@ -1,5 +1,8 @@
 # Ändringslogg
 
+## 0.3.0
+- Varje rad under Just nu kan slås på och av för sig; element sovrum ligger inte längre i lägena
+
 ## 0.2.2
 - Tog bort inställningen Privat husinfo; använd platshållare i infosidorna i stället
 

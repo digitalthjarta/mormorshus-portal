@@ -91,10 +91,11 @@ export function createApp(deps: AppDeps) {
       seasonAuto: seasonMode === "auto",
       activePreset: activePreset(cfg.presets, s, states),
       presets: cfg.presets.map(({ id, name, description, icon }) => ({ id, name, description, icon })),
-      climate: cfg.climate.map((e) => {
+      climate: cfg.climate.map((e, i) => {
         const st = states.get(e.entity);
         const temp = e.temperature ? states.get(e.temperature) : undefined;
         return {
+          id: i,
           name: e.name,
           available: !unavailable(st?.state),
           mode: st?.state ?? null,
@@ -128,6 +129,30 @@ export function createApp(deps: AppDeps) {
     if (!preset) return c.json({ error: "Okänt läge" }, 404);
     const result = await serial(() => applyPreset(ha, cfg, preset, season()));
     return c.json(result, result.ok ? 200 : 502);
+  });
+
+  // Turns one "Just nu" row on or off, independent of the presets.
+  // Off is turn_off. On is the season's mode (cool in summer if the device has it, else heat).
+  app.post("/api/climate/:id", async (c) => {
+    const entry = cfg.climate[Number(c.req.param("id"))];
+    if (!/^\d+$/.test(c.req.param("id")) || !entry) return c.json({ error: "Okänd enhet" }, 404);
+    const body = await c.req.json().catch(() => null);
+    if (typeof body?.on !== "boolean") return c.json({ error: "Ange on: true/false" }, 400);
+    const [domain] = entry.entity.split(".");
+    try {
+      await serial(async () => {
+        if (!body.on || domain !== "climate") {
+          return ha.callService(domain, body.on ? "turn_on" : "turn_off", { entity_id: entry.entity });
+        }
+        const st = await ha.getState(entry.entity);
+        const modes = Array.isArray(st?.attributes.hvac_modes) ? st.attributes.hvac_modes.map(String) : [];
+        const mode = season() === "cool" && modes.includes("cool") ? "cool" : modes.length && !modes.includes("heat") ? modes.find((m) => m !== "off") : "heat";
+        return ha.callService("climate", "set_hvac_mode", { entity_id: entry.entity, hvac_mode: mode ?? "heat" });
+      });
+      return c.json({ ok: true });
+    } catch (e) {
+      return c.json({ ok: false, errors: [e instanceof Error ? e.message : String(e)] }, 502);
+    }
   });
 
   app.post("/api/broadband", async (c) => {

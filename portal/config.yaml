@@ -1,5 +1,5 @@
 name: Mormorshus-portal
-version: "0.2.2"
+version: "0.3.0"
 slug: mormorshus_portal
 description: Enkel portal för gäster att styra värme och bredband och läsa om huset.
 url: https://github.com/digitalthjarta/mormorshus-portal

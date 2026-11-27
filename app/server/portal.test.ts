@@ -108,17 +108,38 @@ test("broadband toggles the configured switch only", async () => {
   assert.equal(bad.status, 400);
 });
 
-test("a switch radiator shows on/off and its separate temperature sensor", async () => {
-  const { app } = setup();
-  await app.request("/api/preset/normalt", { method: "POST", headers: json, body: "{}" });
+test("a switch radiator is left out of presets and toggles on its own", async () => {
+  const { app, ha } = setup();
+  const radiator = "switch.signify_netherlands_b_v_lom007_switch";
+  assert.ok(!cfg.presets.some((p) => [...(p.heat ?? []), ...(p.cool ?? [])].some((a) => JSON.stringify(a.data).includes(radiator))));
   let status = await (await app.request("/api/status")).json();
   let row = status.climate.find((c: { name: string }) => c.name === "Element sovrum");
-  assert.deepEqual([row.mode, row.current], ["on", 20.8]);
-  await app.request("/api/preset/kallare", { method: "POST", headers: json, body: "{}" });
+  assert.deepEqual([row.mode, row.current], ["off", 20.8]);
+
+  const res = await app.request(`/api/climate/${row.id}`, { method: "POST", headers: json, body: JSON.stringify({ on: true }) });
+  assert.equal(res.status, 200);
+  assert.deepEqual(ha.calls, [`switch.turn_on {"entity_id":"${radiator}"}`]);
   status = await (await app.request("/api/status")).json();
   row = status.climate.find((c: { name: string }) => c.name === "Element sovrum");
-  assert.equal(row.mode, "off");
+  assert.equal(row.mode, "on");
   assert.ok(status.sensors.some((s: { name: string }) => s.name === "Havet"));
+});
+
+test("climate rows toggle individually", async () => {
+  const { app, ha } = setup(7);
+  const off = await app.request("/api/climate/0", { method: "POST", headers: json, body: JSON.stringify({ on: false }) });
+  assert.equal(off.status, 200);
+  assert.equal(ha.states.get("climate.varmepump")!.state, "off");
+  ha.states.get("climate.varmepump")!.attributes.hvac_modes = ["off", "heat", "cool"];
+  ha.states.get("climate.badrum")!.attributes.hvac_modes = ["off", "heat"];
+  await app.request("/api/climate/0", { method: "POST", headers: json, body: JSON.stringify({ on: true }) });
+  await app.request("/api/climate/1", { method: "POST", headers: json, body: JSON.stringify({ on: true }) });
+  assert.equal(ha.states.get("climate.varmepump")!.state, "cool");
+  assert.equal(ha.states.get("climate.badrum")!.state, "heat");
+  for (const id of ["9", "x", "-1"]) {
+    assert.equal((await app.request(`/api/climate/${id}`, { method: "POST", headers: json, body: '{"on":true}' })).status, 404);
+  }
+  assert.equal((await app.request("/api/climate/0", { method: "POST", headers: json, body: '{"on":1}' })).status, 400);
 });
 
 test("a failing device is reported but the rest still run", async () => {
