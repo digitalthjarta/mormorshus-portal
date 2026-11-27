@@ -1,5 +1,8 @@
 # Ändringslogg
 
+## 0.3.1
+- App-ikon med rött hus, och portalen kan läggas på hemskärmen med namn och ikon
+
 ## 0.3.0
 - Varje rad under Just nu kan slås på och av för sig; element sovrum ligger inte längre i lägena
 
