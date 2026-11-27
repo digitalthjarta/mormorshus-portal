@@ -1,15 +1,17 @@
 ---
 title: Källaren
-summary: Så kommer du in och var saker finns
+summary: Så kommer du in, och vad du hittar där
 icon: key
 order: 15
 ---
-> Exempeltext. Koden hämtas från Home Assistant och ligger aldrig i git.
+I källaren finns cyklar, gräsklippare och en del annat som kan vara bra att ha under vistelsen.
 
-## Komma in
-1. Ingången till källaren är [plats].
-2. Nyckeln ligger i nyckelskåpet bredvid dörren. Koden är **{{input_text.portal_kallarkod}}**.
-3. Lägg tillbaka nyckeln och vrid om hjulen på skåpet när du är klar.
+## Så kommer du in
+1. Gå ner i källartrappen. Där sitter ett litet nyckelskåp på väggen.
+2. Öppna skåpet med koden **{{input_text.portal_kod_kallare}}**.
+3. Ta nyckeln och lås upp källardörren.
 
-## Här finns
-- [Exempel: cyklar, verktyg, extra sängkläder]
+När du är klar låser du dörren, hänger tillbaka nyckeln och stänger skåpet. Snurra gärna på sifferhjulen så att koden inte syns.
+
+## Låna gärna cyklarna
+Ni får gärna låna cyklarna och utforska omgivningarna. Läs mer om lås, pump och lyse under [Cyklar](#/info/cyklar).

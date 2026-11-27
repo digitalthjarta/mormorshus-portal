@@ -157,13 +157,13 @@ test("placeholders survive markdown, in text and links, and are read from HA", a
 });
 
 test("info endpoint fills placeholders on each view", async () => {
-  const ha = createMockClient([{ entity_id: "input_text.portal_kallarkod", state: "4711", attributes: {} }]);
+  const ha = createMockClient([{ entity_id: "input_text.portal_kod_kallare", state: "4711", attributes: {} }]);
   const info = loadInfo(join(root, "content/info"), { private_info: [] });
   const app = createApp({ cfg, options: { private_info: [] }, ha, info });
   let page = await (await app.request("/api/info/kallare")).json();
   assert.match(page.html, /4711/);
   assert.equal(page.placeholders, undefined);
-  ha.states.get("input_text.portal_kallarkod")!.state = "1234";
+  ha.states.get("input_text.portal_kod_kallare")!.state = "1234";
   page = await (await app.request("/api/info/kallare")).json();
   assert.match(page.html, /1234/);
 });

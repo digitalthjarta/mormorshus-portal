@@ -38,7 +38,7 @@ npm test && npm run typecheck
 Skriv ett entity-ID inom dubbla klamrar var som helst i en infosida:
 
 ```markdown
-Koden till nyckelskåpet är **{{input_text.portal_kallarkod}}**.
+Koden till nyckelskåpet är **{{input_text.portal_kod_kallare}}**.
 Ring [{{input_text.portal_telefon}}](tel:{{input_text.portal_telefon}}).
 Havet är {{sensor.badtemperatur_hamnen}} i dag.
 ```
@@ -54,7 +54,7 @@ Används i dag:
 | Entity | Sida |
 |---|---|
 | `input_text.portal_telefon` | Välkommen |
-| `input_text.portal_kallarkod` | Källaren |
+| `input_text.portal_kod_kallare` | Källaren |
 
 ## Släppa en ny version
 

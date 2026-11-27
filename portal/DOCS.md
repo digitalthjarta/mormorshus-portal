@@ -11,7 +11,7 @@ Portalen pratar med Home Assistant via Supervisor och kan bara göra det som st�
 
 ## Hemliga värden i infosidorna
 
-Infosidorna kan innehålla platshållare som `{{input_text.portal_kallarkod}}`. Portalen hämtar värdet från Home Assistant varje gång sidan visas. Skapa en hjälpare av typen Text i lösenordsläge för koder och telefonnummer, så hamnar de aldrig i git.
+Infosidorna kan innehålla platshållare som `{{input_text.portal_kod_kallare}}`. Portalen hämtar värdet från Home Assistant varje gång sidan visas. Skapa en hjälpare av typen Text i lösenordsläge för koder och telefonnummer, så hamnar de aldrig i git.
 
 ## Nätverk
 

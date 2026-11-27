@@ -1,5 +1,8 @@
 # Ändringslogg
 
+## 0.2.1
+- Ny text på sidan om källaren
+
 ## 0.2.0
 - Platshållare i infosidor som hämtar värden från Home Assistant, ny sida om källaren
 

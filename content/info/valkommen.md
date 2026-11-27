@@ -17,4 +17,4 @@ order: 1
 4. Töm kyl och sopor.
 
 ## Kontakt
-Ring eller sms:a Johan på [{{input_text.portal_telefon}}](tel:{{input_text.portal_telefon}}) om något krånglar.
+Ring eller sms:a Johan på [{{input_text.portal_telefon}}](sms:{{input_text.portal_telefon}}) om något krånglar.
