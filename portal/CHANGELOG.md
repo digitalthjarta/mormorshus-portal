@@ -1,5 +1,8 @@
 # Ändringslogg
 
+## 0.2.0
+- Platshållare i infosidor som hämtar värden från Home Assistant, ny sida om källaren
+
 ## 0.1.2
 - Golvvärme och kök stängs av i alla lägen på sommaren
 

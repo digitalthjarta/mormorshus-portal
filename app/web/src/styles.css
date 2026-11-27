@@ -223,6 +223,11 @@ section { padding-top: 12px; }
 .prose table { width: 100%; border-collapse: collapse; font-size: 16px; }
 .prose th, .prose td { text-align: left; padding: 8px 6px; border-bottom: 1px solid var(--line); }
 .prose a { color: var(--accent); }
+.prose .missing {
+  font-size: 0.85em; font-style: italic;
+  padding: 1px 6px; border-radius: 6px;
+  background: var(--bg); color: var(--muted);
+}
 
 /* Tab bar */
 .tabbar {

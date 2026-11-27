@@ -12,6 +12,7 @@ const contentDir = process.env.CONTENT_DIR ?? join(root, "content");
 
 const cfg = loadConfig(join(contentDir, "portal.yaml"));
 const options = loadOptions(process.env.OPTIONS_PATH ?? "/data/options.json");
+const info = loadInfo(join(contentDir, "info"), options);
 
 let ha: HaClient;
 if (process.env.SUPERVISOR_TOKEN) {
@@ -24,7 +25,7 @@ if (process.env.SUPERVISOR_TOKEN) {
   console.error("Ingen Home Assistant hittades (SUPERVISOR_TOKEN saknas). Är homeassistant_api påslaget?");
   process.exit(1);
 } else {
-  ha = createMockClient(mockStates(cfg));
+  ha = createMockClient(mockStates(cfg, info.flatMap((p) => p.placeholders)));
   console.log("Ingen HA konfigurerad: kör mot låtsas-HA (sätt HA_URL och HA_TOKEN i .env)");
 }
 
@@ -32,7 +33,7 @@ const app = createApp({
   cfg,
   options,
   ha,
-  info: loadInfo(join(contentDir, "info"), options),
+  info,
   infoImgRoot: join(contentDir, "info", "img"),
   webRoot: join(root, "dist", "web"),
 });

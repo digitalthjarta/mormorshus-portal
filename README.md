@@ -30,8 +30,31 @@ npm test && npm run typecheck
 |---|---|
 | Entity-ID:n, värmelägen, sensorer, bredband | `content/portal.yaml` |
 | Infosidor | `content/info/*.md` (bilder i `content/info/img/`, länka som `/info-img/bild.jpg`) |
-| Hemlig info (koder osv.) | Tilläggets inställningar i HA, *Privat husinfo* |
+| Koder, telefonnummer och annat som inte ska ligga i git | Platshållare i Markdown, värdet i HA (se nedan) |
 | Tvinga värme/kyla | Tilläggets inställningar i HA, *Säsong* |
+
+### Platshållare
+
+Skriv ett entity-ID inom dubbla klamrar var som helst i en infosida:
+
+```markdown
+Koden till nyckelskåpet är **{{input_text.portal_kallarkod}}**.
+Ring [{{input_text.portal_telefon}}](tel:{{input_text.portal_telefon}}).
+Havet är {{sensor.badtemperatur_hamnen}} i dag.
+```
+
+Portalen läser värdet från Home Assistant varje gång sidan visas. Saknas entityn, eller är den otillgänglig, visas "saknas" på sidan.
+
+För hemliga värden skapar du en hjälpare av typen **Text** i HA (Inställningar → Enheter och tjänster → Hjälpare). Sätt läget till *Lösenord* så döljs värdet i HA:s gränssnitt. Ändrar du värdet syns det direkt i portalen, utan någon ny version.
+
+Allt du skriver som platshållare visas för alla på husets wifi. Använd bara entities som är okej att visa för gäster. Repot avgör vilka entities som läses; gästerna kan inte välja några andra.
+
+Används i dag:
+
+| Entity | Sida |
+|---|---|
+| `input_text.portal_telefon` | Välkommen |
+| `input_text.portal_kallarkod` | Källaren |
 
 ## Släppa en ny version
 

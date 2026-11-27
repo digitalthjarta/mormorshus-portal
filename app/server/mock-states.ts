@@ -3,7 +3,7 @@ import type { HaState } from "./ha.ts";
 import { entityIds } from "./presets.ts";
 
 // Fake starting states for every entity the config mentions, used when no HA is configured.
-export function mockStates(cfg: PortalConfig): HaState[] {
+export function mockStates(cfg: PortalConfig, placeholders: string[] = []): HaState[] {
   const ids = new Set<string>([
     ...cfg.climate.flatMap((e) => (e.temperature ? [e.entity, e.temperature] : [e.entity])),
     ...cfg.sensors.map((e) => e.entity),
@@ -19,6 +19,11 @@ export function mockStates(cfg: PortalConfig): HaState[] {
     } else {
       states.push({ entity_id: id, state: "off", attributes: {} });
     }
+  }
+  // Info-page placeholders get example values.
+  for (const id of new Set(placeholders)) {
+    if (ids.has(id)) continue;
+    states.push({ entity_id: id, state: `(exempel: ${id.split(".")[1]})`, attributes: {} });
   }
   if (cfg.broadband) {
     states.push({ entity_id: cfg.broadband.switch, state: "off", attributes: { days_left: 142, end_date: null } });

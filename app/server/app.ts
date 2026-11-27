@@ -6,7 +6,7 @@ import { join } from "node:path";
 import QRCode from "qrcode";
 import type { AddonOptions, PortalConfig } from "./config.ts";
 import type { HaClient } from "./ha.ts";
-import type { InfoPage } from "./info.ts";
+import { fillPlaceholders, type InfoPage } from "./info.ts";
 import { activePreset, applyPreset, currentSeason, entityIds, actionsFor, readStates } from "./presets.ts";
 
 export type AppDeps = {
@@ -144,9 +144,12 @@ export function createApp(deps: AppDeps) {
   });
 
   app.get("/api/info", (c) => c.json(info.map(({ slug, title, summary, icon }) => ({ slug, title, summary, icon }))));
-  app.get("/api/info/:slug", (c) => {
+  app.get("/api/info/:slug", async (c) => {
     const page = info.find((p) => p.slug === c.req.param("slug"));
-    return page ? c.json(page) : c.json({ error: "Sidan finns inte" }, 404);
+    if (!page) return c.json({ error: "Sidan finns inte" }, 404);
+    const { slug, title, summary, icon } = page;
+    c.header("Cache-Control", "no-store");
+    return c.json({ slug, title, summary, icon, html: await fillPlaceholders(page, ha) });
   });
 
   app.get("/qr", async (c) => {

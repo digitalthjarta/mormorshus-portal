@@ -7,7 +7,7 @@ import { createMockClient } from "./ha.ts";
 import { mockStates } from "./mock-states.ts";
 import { activePreset, currentSeason, readStates, stateMatches } from "./presets.ts";
 import { createApp } from "./app.ts";
-import { loadInfo } from "./info.ts";
+import { fillPlaceholders, loadInfo, renderMarkdown } from "./info.ts";
 
 const root = fileURLToPath(new URL("../..", import.meta.url));
 const cfg = { ...loadConfig(join(root, "content/portal.yaml")), step_delay_ms: 0 };
@@ -136,4 +136,34 @@ test("info pages load from markdown and add-on options", () => {
   assert.ok(pages.length >= 4);
   const key = pages.find((p) => p.title === "Nyckelskåp");
   assert.match(key!.html, /<strong>1234<\/strong>/);
+});
+
+test("placeholders survive markdown, in text and links, and are read from HA", async () => {
+  const md = "Kod **{{ input_text.kallar_kod }}**, ring [{{input_text.tel}}](tel:{{input_text.tel}}). Havet {{sensor.hav}}. {{input_text.saknas}}. {{ inte en platshållare }}";
+  const r = renderMarkdown(md);
+  assert.deepEqual(r.placeholders, ["input_text.kallar_kod", "input_text.tel", "sensor.hav", "input_text.saknas"]);
+  const ha = createMockClient([
+    { entity_id: "input_text.kallar_kod", state: "1<2>3", attributes: {} },
+    { entity_id: "input_text.tel", state: "070-123 45 67", attributes: {} },
+    { entity_id: "sensor.hav", state: "14.5", attributes: { unit_of_measurement: "°C" } },
+  ]);
+  const html = await fillPlaceholders({ slug: "x", title: "x", order: 1, ...r }, ha);
+  assert.match(html, /<strong>1&lt;2&gt;3<\/strong>/);
+  assert.match(html, /href="tel:070-123 45 67">070-123 45 67<\/a>/);
+  assert.match(html, /Havet 14\.5 °C/);
+  assert.match(html, /<span class="missing"[^>]*>saknas<\/span>/);
+  assert.match(html, /\{\{ inte en platshållare \}\}/);
+  assert.doesNotMatch(html, /PHX/);
+});
+
+test("info endpoint fills placeholders on each view", async () => {
+  const ha = createMockClient([{ entity_id: "input_text.portal_kallarkod", state: "4711", attributes: {} }]);
+  const info = loadInfo(join(root, "content/info"), { private_info: [] });
+  const app = createApp({ cfg, options: { private_info: [] }, ha, info });
+  let page = await (await app.request("/api/info/kallare")).json();
+  assert.match(page.html, /4711/);
+  assert.equal(page.placeholders, undefined);
+  ha.states.get("input_text.portal_kallarkod")!.state = "1234";
+  page = await (await app.request("/api/info/kallare")).json();
+  assert.match(page.html, /1234/);
 });
