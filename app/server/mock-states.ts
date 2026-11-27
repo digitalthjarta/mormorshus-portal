@@ -5,7 +5,7 @@ import { entityIds } from "./presets.ts";
 // Fake starting states for every entity the config mentions, used when no HA is configured.
 export function mockStates(cfg: PortalConfig): HaState[] {
   const ids = new Set<string>([
-    ...cfg.climate.map((e) => e.entity),
+    ...cfg.climate.flatMap((e) => (e.temperature ? [e.entity, e.temperature] : [e.entity])),
     ...cfg.sensors.map((e) => e.entity),
     ...cfg.presets.flatMap((p) => [...(p.heat ?? []), ...(p.cool ?? [])].flatMap(entityIds)),
   ]);
@@ -14,7 +14,8 @@ export function mockStates(cfg: PortalConfig): HaState[] {
     if (id.startsWith("climate.")) {
       states.push({ entity_id: id, state: "heat", attributes: { current_temperature: 19.5, temperature: 20, fan_mode: "auto" } });
     } else if (id.startsWith("sensor.")) {
-      states.push({ entity_id: id, state: id.includes("ute") ? "3.2" : "20.8", attributes: { unit_of_measurement: "°C" } });
+      const value = /ute|weather/.test(id) ? "3.2" : /bad|hav/.test(id) ? "14.5" : "20.8";
+      states.push({ entity_id: id, state: value, attributes: { unit_of_measurement: "°C" } });
     } else {
       states.push({ entity_id: id, state: "off", attributes: {} });
     }

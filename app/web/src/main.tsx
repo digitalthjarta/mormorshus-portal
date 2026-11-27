@@ -11,7 +11,7 @@ const date = (iso: string | null) =>
   iso ? new Date(`${iso}T12:00:00`).toLocaleDateString("sv-SE", { weekday: "long", day: "numeric", month: "long" }) : "";
 
 const modeLabel: Record<string, string> = {
-  heat: "Värme", cool: "Kyla", off: "Av", auto: "Auto", heat_cool: "Auto", dry: "Avfuktning", fan_only: "Fläkt",
+  heat: "Värme", cool: "Kyla", off: "Av", on: "På", auto: "Auto", heat_cool: "Auto", dry: "Avfuktning", fan_only: "Fläkt",
 };
 
 function useHashRoute(): string[] {

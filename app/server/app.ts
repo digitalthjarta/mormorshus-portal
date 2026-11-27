@@ -75,7 +75,7 @@ export function createApp(deps: AppDeps) {
   app.get("/api/status", async (c) => {
     const s = season();
     const ids = [
-      ...cfg.climate.map((e) => e.entity),
+      ...cfg.climate.flatMap((e) => (e.temperature ? [e.entity, e.temperature] : [e.entity])),
       ...cfg.sensors.map((e) => e.entity),
       ...cfg.presets.flatMap((p) => actionsFor(p, s).flatMap(entityIds)),
       ...(cfg.broadband ? [cfg.broadband.switch] : []),
@@ -93,11 +93,12 @@ export function createApp(deps: AppDeps) {
       presets: cfg.presets.map(({ id, name, description, icon }) => ({ id, name, description, icon })),
       climate: cfg.climate.map((e) => {
         const st = states.get(e.entity);
+        const temp = e.temperature ? states.get(e.temperature) : undefined;
         return {
           name: e.name,
           available: !unavailable(st?.state),
           mode: st?.state ?? null,
-          current: num(st?.attributes.current_temperature),
+          current: temp ? (unavailable(temp.state) ? null : num(temp.state)) : num(st?.attributes.current_temperature),
           target: num(st?.attributes.temperature),
         };
       }),

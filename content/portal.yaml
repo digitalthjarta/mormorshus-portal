@@ -20,17 +20,23 @@ season:
 climate:
   - entity: climate.varmepump
     name: Värmepump
-  - entity: climate.golvvarme
+  - entity: climate.badrum
     name: Golvvärme
-  - entity: climate.element
-    name: Element
+  - entity: climate.mill_g3_kok
+    name: Köket
+  # Vanligt element på en smart brytare, bara på/av. temperature visar en separat sensor.
+  - entity: switch.signify_netherlands_b_v_lom007_switch
+    name: Element sovrum
+    temperature: sensor.sovrum_klimat_temperatur
 
 # Visas i sidhuvudet.
 sensors:
-  - entity: sensor.temperatur_inne
+  - entity: sensor.medeltemperatur_overvaning
     name: Inne
-  - entity: sensor.temperatur_ute
+  - entity: sensor.lumi_lumi_weather_ff9d4708_temperature
     name: Ute
+  - entity: sensor.badtemperatur_hamnen
+    name: Havet
 
 # Varje preset sätter allt på en gång. "heat" används på vintern, "cool" på sommaren.
 # Saknas en av dem används den andra.
@@ -46,13 +52,17 @@ presets:
       # så att inga rör fryser när huset står tomt.
       - action: climate.set_temperature
         data: { entity_id: climate.varmepump, hvac_mode: heat, temperature: 10 }
-      - action: climate.set_hvac_mode
-        data: { entity_id: climate.golvvarme, hvac_mode: "off" }
-      - action: climate.set_hvac_mode
-        data: { entity_id: climate.element, hvac_mode: "off" }
+      - action: climate.set_temperature
+        data: { entity_id: climate.badrum, hvac_mode: heat, temperature: 10 }
+      - action: climate.set_temperature
+        data: { entity_id: climate.mill_g3_kok, hvac_mode: heat, temperature: 10 }
+      - action: switch.turn_off
+        data: { entity_id: switch.signify_netherlands_b_v_lom007_switch }
     cool:
       - action: climate.set_hvac_mode
-        data: { entity_id: [climate.varmepump, climate.golvvarme, climate.element], hvac_mode: "off" }
+        data: { entity_id: [climate.varmepump, climate.badrum, climate.mill_g3_kok], hvac_mode: "off" }
+      - action: switch.turn_off
+        data: { entity_id: switch.signify_netherlands_b_v_lom007_switch }
 
   - id: kallare
     name: Svalare
@@ -62,12 +72,17 @@ presets:
       - action: climate.set_temperature
         data: { entity_id: climate.varmepump, hvac_mode: heat, temperature: 19 }
       - action: climate.set_temperature
-        data: { entity_id: climate.golvvarme, hvac_mode: heat, temperature: 20 }
+        data: { entity_id: climate.badrum, hvac_mode: heat, temperature: 20 }
       - action: climate.set_temperature
-        data: { entity_id: climate.element, hvac_mode: heat, temperature: 18 }
+        data: { entity_id: climate.mill_g3_kok, hvac_mode: heat, temperature: 18 }
+      # Svalare sovrum för sömn: elementet av.
+      - action: switch.turn_off
+        data: { entity_id: switch.signify_netherlands_b_v_lom007_switch }
     cool:
       - action: climate.set_temperature
         data: { entity_id: climate.varmepump, hvac_mode: cool, temperature: 21 }
+      - action: switch.turn_off
+        data: { entity_id: switch.signify_netherlands_b_v_lom007_switch }
 
   - id: normalt
     name: Normalt
@@ -77,12 +92,16 @@ presets:
       - action: climate.set_temperature
         data: { entity_id: climate.varmepump, hvac_mode: heat, temperature: 21 }
       - action: climate.set_temperature
-        data: { entity_id: climate.golvvarme, hvac_mode: heat, temperature: 22 }
+        data: { entity_id: climate.badrum, hvac_mode: heat, temperature: 22 }
       - action: climate.set_temperature
-        data: { entity_id: climate.element, hvac_mode: heat, temperature: 20 }
+        data: { entity_id: climate.mill_g3_kok, hvac_mode: heat, temperature: 20 }
+      - action: switch.turn_on
+        data: { entity_id: switch.signify_netherlands_b_v_lom007_switch }
     cool:
       - action: climate.set_temperature
         data: { entity_id: climate.varmepump, hvac_mode: cool, temperature: 23 }
+      - action: switch.turn_off
+        data: { entity_id: switch.signify_netherlands_b_v_lom007_switch }
 
   - id: varmare
     name: Varmare
@@ -92,12 +111,16 @@ presets:
       - action: climate.set_temperature
         data: { entity_id: climate.varmepump, hvac_mode: heat, temperature: 23 }
       - action: climate.set_temperature
-        data: { entity_id: climate.golvvarme, hvac_mode: heat, temperature: 24 }
+        data: { entity_id: climate.badrum, hvac_mode: heat, temperature: 24 }
       - action: climate.set_temperature
-        data: { entity_id: climate.element, hvac_mode: heat, temperature: 22 }
+        data: { entity_id: climate.mill_g3_kok, hvac_mode: heat, temperature: 22 }
+      - action: switch.turn_on
+        data: { entity_id: switch.signify_netherlands_b_v_lom007_switch }
     cool:
       - action: climate.set_temperature
         data: { entity_id: climate.varmepump, hvac_mode: cool, temperature: 25 }
+      - action: switch.turn_off
+        data: { entity_id: switch.signify_netherlands_b_v_lom007_switch }
 
 broadband:
   # Från integrationen bjare_fiber. Brytaren har days_left och end_date som attribut.

@@ -6,7 +6,7 @@ order: 30
 ---
 > Exempeltext. Byt ut mot er egen.
 
-- Cyklarna står i [förrådet]. Nyckeln till låsen hänger [plats].
+- Cyklarna står i källaren. Lås hänger ofta på cyklarna och nyckel.
 - Pump och lagningssats finns på hyllan till vänster.
 - Ställ tillbaka cyklarna och lås dem efter användning.
 - Hjälmar finns i olika storlekar i lådan vid dörren.

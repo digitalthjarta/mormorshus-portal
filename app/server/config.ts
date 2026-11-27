@@ -15,7 +15,9 @@ export type Preset = {
   cool?: Action[];
 };
 
-export type Entry = { entity: string; name: string };
+// temperature: optional sensor that shows the current temperature for this row,
+// for devices without their own reading (e.g. a radiator on a smart switch).
+export type Entry = { entity: string; name: string; temperature?: string };
 
 export type PortalConfig = {
   house_name: string;
@@ -47,7 +49,10 @@ function entries(raw: unknown, key: string): Entry[] {
   if (!Array.isArray(raw)) fail(`${key} måste vara en lista`);
   return raw.map((e, i) => {
     if (typeof e?.entity !== "string" || !ENTITY.test(e.entity)) fail(`${key}[${i}].entity saknas eller är ogiltig`);
-    return { entity: e.entity, name: String(e.name ?? e.entity) };
+    if (e.temperature != null && (typeof e.temperature !== "string" || !ENTITY.test(e.temperature))) {
+      fail(`${key}[${i}].temperature är ogiltig`);
+    }
+    return { entity: e.entity, name: String(e.name ?? e.entity), temperature: e.temperature };
   });
 }
 

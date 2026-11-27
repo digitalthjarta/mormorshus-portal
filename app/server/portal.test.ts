@@ -74,7 +74,7 @@ test("a changed setting shows no active preset", async () => {
   const { app, ha } = setup();
   await app.request("/api/preset/normalt", { method: "POST", headers: json, body: "{}" });
   ha.states.get("climate.varmepump")!.attributes.temperature = 22.5;
-  const states = await readStates(ha, ["climate.varmepump", "climate.golvvarme", "climate.element"]);
+  const states = await readStates(ha, ["climate.varmepump", "climate.badrum", "climate.mill_g3_kok"]);
   assert.equal(activePreset(cfg.presets, "heat", states), null);
 });
 
@@ -108,14 +108,27 @@ test("broadband toggles the configured switch only", async () => {
   assert.equal(bad.status, 400);
 });
 
+test("a switch radiator shows on/off and its separate temperature sensor", async () => {
+  const { app } = setup();
+  await app.request("/api/preset/normalt", { method: "POST", headers: json, body: "{}" });
+  let status = await (await app.request("/api/status")).json();
+  let row = status.climate.find((c: { name: string }) => c.name === "Element sovrum");
+  assert.deepEqual([row.mode, row.current], ["on", 20.8]);
+  await app.request("/api/preset/kallare", { method: "POST", headers: json, body: "{}" });
+  status = await (await app.request("/api/status")).json();
+  row = status.climate.find((c: { name: string }) => c.name === "Element sovrum");
+  assert.equal(row.mode, "off");
+  assert.ok(status.sensors.some((s: { name: string }) => s.name === "Havet"));
+});
+
 test("a failing device is reported but the rest still run", async () => {
   const { app, ha } = setup();
-  ha.states.delete("climate.golvvarme");
+  ha.states.delete("climate.badrum");
   const res = await app.request("/api/preset/normalt", { method: "POST", headers: json, body: "{}" });
   assert.equal(res.status, 502);
   const body = await res.json();
   assert.equal(body.errors.length, 1);
-  assert.equal(ha.states.get("climate.element")!.attributes.temperature, 20);
+  assert.equal(ha.states.get("climate.mill_g3_kok")!.attributes.temperature, 20);
 });
 
 test("info pages load from markdown and add-on options", () => {
