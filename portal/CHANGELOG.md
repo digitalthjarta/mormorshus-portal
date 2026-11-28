@@ -1,5 +1,8 @@
 # Ändringslogg
 
+## 0.4.0
+- Svenska och engelska: sidan visas på mobilens språk, och texter och infosidor kan översättas
+
 ## 0.3.1
 - App-ikon med rött hus, och portalen kan läggas på hemskärmen med namn och ikon
 
