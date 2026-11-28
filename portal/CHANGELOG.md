@@ -1,5 +1,8 @@
 # Ändringslogg
 
+## 0.4.1
+- Golvvärme heter nu Badrum (Bathroom) och ligger sist under Just nu
+
 ## 0.4.0
 - Svenska och engelska: sidan visas på mobilens språk, och texter och infosidor kan översättas
 
