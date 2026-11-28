@@ -133,8 +133,9 @@ test("climate rows toggle individually", async () => {
   assert.equal(ha.states.get("climate.varmepump")!.state, "off");
   ha.states.get("climate.varmepump")!.attributes.hvac_modes = ["off", "heat", "cool"];
   ha.states.get("climate.badrum")!.attributes.hvac_modes = ["off", "heat"];
+  const bathroom = cfg.climate.findIndex((e) => e.entity === "climate.badrum");
   await app.request("/api/climate/0", { method: "POST", headers: json, body: JSON.stringify({ on: true }) });
-  await app.request("/api/climate/1", { method: "POST", headers: json, body: JSON.stringify({ on: true }) });
+  await app.request(`/api/climate/${bathroom}`, { method: "POST", headers: json, body: JSON.stringify({ on: true }) });
   assert.equal(ha.states.get("climate.varmepump")!.state, "cool");
   assert.equal(ha.states.get("climate.badrum")!.state, "heat");
   for (const id of ["9", "x", "-1"]) {

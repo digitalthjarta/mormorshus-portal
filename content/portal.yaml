@@ -26,8 +26,6 @@ season:
 climate:
   - entity: climate.varmepump
     name: { sv: Värmepump, en: Heat pump }
-  - entity: climate.badrum
-    name: { sv: Golvvärme, en: Floor heating }
   - entity: climate.mill_g3_kok
     name: { sv: Köket, en: Kitchen }
   # Vanligt element på en smart brytare, bara på/av, så det ligger inte i presets.
@@ -35,6 +33,9 @@ climate:
   - entity: switch.signify_netherlands_b_v_lom007_switch
     name: { sv: Element sovrum, en: Bedroom radiator }
     temperature: sensor.sovrum_klimat_temperatur
+  # Golvvärmen i badrummet. Ligger sist, så att den hamnar bredvid handdukstorken i Apple TV-appen.
+  - entity: climate.badrum
+    name: { sv: Badrum, en: Bathroom }
 
 # Visas i sidhuvudet.
 sensors:
