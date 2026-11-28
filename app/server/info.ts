@@ -3,10 +3,13 @@ import { join, basename } from "node:path";
 import { parse } from "yaml";
 import { marked } from "marked";
 import type { HaClient } from "./ha.ts";
+import { langs, msg, type Lang } from "./i18n.ts";
 
 // html may contain placeholder tokens; fillPlaceholders() swaps them for live values.
+// diskmaskin.md is Swedish, diskmaskin.en.md is the English version of the same page.
 export type InfoPage = {
   slug: string;
+  lang: Lang;
   title: string;
   summary?: string;
   icon?: string;
@@ -55,7 +58,9 @@ export async function fillPlaceholders(page: InfoPage, ha: HaClient): Promise<st
   );
   return page.html.replace(TOKEN, (_, i: string) => {
     const v = values[Number(i)];
-    return v == null ? `<span class="missing" title="${escape(page.placeholders[Number(i)])}">saknas</span>` : escape(v);
+    return v == null
+      ? `<span class="missing" title="${escape(page.placeholders[Number(i)])}">${msg("missing", page.lang)}</span>`
+      : escape(v);
   });
 }
 
@@ -64,16 +69,35 @@ export function loadInfo(dir: string): InfoPage[] {
   if (existsSync(dir)) {
     for (const file of readdirSync(dir).filter((f) => f.endsWith(".md"))) {
       const { meta, body } = split(readFileSync(join(dir, file), "utf8"));
-      const slug = basename(file, ".md");
+      const [slug, suffix] = basename(file, ".md").split(".");
+      const lang = (langs as readonly string[]).includes(suffix) ? (suffix as Lang) : "sv";
       pages.push({
         slug,
+        lang,
         title: String(meta.title ?? slug),
         summary: meta.summary ? String(meta.summary) : undefined,
         icon: meta.icon ? String(meta.icon) : undefined,
-        order: Number(meta.order ?? 100),
+        order: Number(meta.order ?? NaN),
         ...renderMarkdown(body),
       });
     }
   }
-  return pages.sort((a, b) => a.order - b.order || a.title.localeCompare(b.title, "sv"));
+  // A translation without its own icon or order takes them from the Swedish page.
+  for (const p of pages) {
+    const sv = pages.find((x) => x.slug === p.slug && x.lang === "sv");
+    p.icon ??= sv?.icon;
+    if (Number.isNaN(p.order)) p.order = Number.isNaN(sv?.order ?? NaN) ? 100 : sv!.order;
+  }
+  return pages;
+}
+
+// One page per slug in the given language, falling back to Swedish (or whatever exists).
+export function pagesFor(pages: InfoPage[], lang: Lang): InfoPage[] {
+  const bySlug = new Map<string, InfoPage>();
+  for (const p of pages) {
+    const cur = bySlug.get(p.slug);
+    const rank = (x: InfoPage) => (x.lang === lang ? 0 : x.lang === "sv" ? 1 : 2);
+    if (!cur || rank(p) < rank(cur)) bySlug.set(p.slug, p);
+  }
+  return [...bySlug.values()].sort((a, b) => a.order - b.order || a.title.localeCompare(b.title, lang));
 }

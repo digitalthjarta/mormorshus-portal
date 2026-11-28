@@ -37,11 +37,12 @@ targets:
         NSHomeKitUsageDescription: Appen slår på och av handdukstorken via Apple Hem.
         # Strömbrytare i Apple Hem som gäster får styra. "accessory" är namnet i Hem-appen
         # (tillbehöret eller dess strömbrytare), "room" kan läggas till om namnet finns i flera rum,
-        # och "name" är det gästerna ser. Apple ger inte appar serienummer, så matchningen går på namn.
+        # och "name"/"name_en" är det gästerna ser. Apple ger inte appar serienummer, så matchningen går på namn.
         # Allt annat i hemmet visas inte.
         HomeKitSwitches:
           - accessory: Handdukstork
             name: Handdukstork
+            name_en: Towel warmer
         NSAppTransportSecurity:
           NSAllowsLocalNetworking: true
           NSExceptionDomains:

@@ -7,7 +7,8 @@ import { createMockClient } from "./ha.ts";
 import { mockStates } from "./mock-states.ts";
 import { activePreset, currentSeason, readStates, stateMatches } from "./presets.ts";
 import { createApp } from "./app.ts";
-import { fillPlaceholders, loadInfo, renderMarkdown } from "./info.ts";
+import { fillPlaceholders, loadInfo, pagesFor, renderMarkdown } from "./info.ts";
+import { pickLang } from "./i18n.ts";
 
 const root = fileURLToPath(new URL("../..", import.meta.url));
 const cfg = { ...loadConfig(join(root, "content/portal.yaml")), step_delay_ms: 0 };
@@ -153,9 +154,10 @@ test("a failing device is reported but the rest still run", async () => {
 });
 
 test("info pages load from markdown", () => {
-  const pages = loadInfo(join(root, "content/info"));
+  const pages = pagesFor(loadInfo(join(root, "content/info")), "sv");
   assert.ok(pages.length >= 5);
   assert.equal(pages[0].slug, "valkommen");
+  assert.ok(pages.every((p) => p.lang === "sv"));
 });
 
 test("placeholders survive markdown, in text and links, and are read from HA", async () => {
@@ -167,7 +169,7 @@ test("placeholders survive markdown, in text and links, and are read from HA", a
     { entity_id: "input_text.tel", state: "070-123 45 67", attributes: {} },
     { entity_id: "sensor.hav", state: "14.5", attributes: { unit_of_measurement: "°C" } },
   ]);
-  const html = await fillPlaceholders({ slug: "x", title: "x", order: 1, ...r }, ha);
+  const html = await fillPlaceholders({ slug: "x", lang: "sv", title: "x", order: 1, ...r }, ha);
   assert.match(html, /<strong>1&lt;2&gt;3<\/strong>/);
   assert.match(html, /href="tel:070-123 45 67">070-123 45 67<\/a>/);
   assert.match(html, /Havet 14\.5 °C/);
@@ -186,4 +188,40 @@ test("info endpoint fills placeholders on each view", async () => {
   ha.states.get("input_text.portal_kod_kallare")!.state = "1234";
   page = await (await app.request("/api/info/kallare")).json();
   assert.match(page.html, /1234/);
+});
+
+test("language comes from ?lang, then Accept-Language, else Swedish", () => {
+  assert.equal(pickLang("en", "sv-SE"), "en");
+  assert.equal(pickLang(undefined, "de-DE,en-GB;q=0.8,sv;q=0.5"), "en");
+  assert.equal(pickLang("fr", "sv-SE,en"), "sv");
+  assert.equal(pickLang(undefined, undefined), "sv");
+});
+
+test("config texts can be translated, and plain strings stay Swedish", async () => {
+  const c = parseConfig(`house_name: Mormorshus
+climate: [{entity: climate.x, name: {sv: Köket, en: Kitchen}}, {entity: climate.y, name: Bastu}]
+presets: [{id: a, name: {sv: Varmare, en: Warmer}, description: Extra mysigt, heat: [{action: climate.turn_off, data: {entity_id: climate.x}}]}]`);
+  const app = createApp({ cfg: c, options: {}, ha: createMockClient(mockStates(c)), info: [] });
+  const en = await (await app.request("/api/status?lang=en")).json();
+  assert.deepEqual(en.climate.map((r: { name: string }) => r.name), ["Kitchen", "Bastu"]);
+  assert.deepEqual([en.presets[0].name, en.presets[0].description], ["Warmer", "Extra mysigt"]);
+  const sv = await (await app.request("/api/status", { headers: { "Accept-Language": "sv-SE" } })).json();
+  assert.equal(sv.climate[0].name, "Köket");
+  assert.throws(() => parseConfig(`presets: [{id: a, name: {de: Wärmer}, heat: [{action: climate.turn_off, data: {entity_id: climate.x}}]}]`));
+});
+
+test("english info pages replace the Swedish ones, and fall back when missing", async () => {
+  const info = loadInfo(join(root, "content/info"));
+  const app = createApp({ cfg, options: {}, ha: createMockClient([]), info });
+  const sv = await (await app.request("/api/info?lang=sv")).json();
+  const en = await (await app.request("/api/info?lang=en")).json();
+  assert.deepEqual(en.map((p: { slug: string }) => p.slug).sort(), sv.map((p: { slug: string }) => p.slug).sort());
+  assert.equal(en.find((p: { slug: string }) => p.slug === "valkommen").title, "Welcome");
+  const page = await (await app.request("/api/info/kallare?lang=en")).json();
+  assert.match(page.html, /<span class="missing"[^>]*>missing<\/span>/);
+  // A page with only a Swedish version is shown in Swedish.
+  const only = [{ ...info.find((p) => p.slug === "sopor" && p.lang === "sv")!, slug: "bara-svenska" }];
+  const app2 = createApp({ cfg, options: {}, ha: createMockClient([]), info: only });
+  assert.equal((await (await app2.request("/api/info?lang=en")).json())[0].title, only[0].title);
+  assert.equal((await app2.request("/api/info/finns-inte?lang=en")).status, 404);
 });

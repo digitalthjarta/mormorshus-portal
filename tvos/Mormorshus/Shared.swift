@@ -1,5 +1,18 @@
 import SwiftUI
 
+/// Svenska eller engelska. Väljs med knappen i sidhuvudet och sparas mellan starterna.
+/// Texterna står parvis där de används: model.t("Värme", "Heating").
+enum Lang: String, Sendable {
+    case sv, en
+
+    /// Svenska om Apple TV:n är inställd på svenska, annars engelska.
+    static var system: Lang { Locale.preferredLanguages.first?.hasPrefix("sv") == true ? .sv : .en }
+
+    var locale: Locale { Locale(identifier: self == .sv ? "sv_SE" : "en_GB") }
+    var other: Lang { self == .sv ? .en : .sv }
+    func t(_ sv: String, _ en: String) -> String { self == .sv ? sv : en }
+}
+
 enum Palette {
     static let green = Color(red: 0.31, green: 0.60, blue: 0.32)
     static let red = Color(red: 0.70, green: 0.19, blue: 0.16)
@@ -26,28 +39,37 @@ func symbol(_ name: String?) -> String {
     }
 }
 
-func fmt(_ n: Double?, digits: Int = 1) -> String {
+func fmt(_ n: Double?, digits: Int = 1, _ lang: Lang) -> String {
     guard let n else { return "–" }
-    return n.formatted(.number.precision(.fractionLength(0...digits)).locale(Locale(identifier: "sv_SE")))
+    return n.formatted(.number.precision(.fractionLength(0...digits)).locale(lang.locale))
 }
 
-func longDate(_ iso: String?) -> String {
+func longDate(_ iso: String?, _ lang: Lang) -> String {
     guard let iso, let d = try? Date("\(iso)T12:00:00Z", strategy: .iso8601) else { return "" }
-    return d.formatted(.dateTime.weekday(.wide).day().month(.wide).locale(Locale(identifier: "sv_SE")))
+    return d.formatted(.dateTime.weekday(.wide).day().month(.wide).locale(lang.locale))
 }
 
-let modeLabel: [String: String] = [
-    "heat": "Värme", "cool": "Kyla", "off": "Av", "on": "På", "auto": "Auto",
-    "heat_cool": "Auto", "dry": "Avfuktning", "fan_only": "Fläkt",
-]
+func modeLabel(_ mode: String, _ lang: Lang) -> String {
+    switch mode {
+    case "heat": lang.t("Värme", "Heat")
+    case "cool": lang.t("Kyla", "Cool")
+    case "off": lang.t("Av", "Off")
+    case "on": lang.t("På", "On")
+    case "auto", "heat_cool": "Auto"
+    case "dry": lang.t("Avfuktning", "Dry")
+    case "fan_only": lang.t("Fläkt", "Fan")
+    default: mode
+    }
+}
 
-/// Sidhuvud med husets namn och sensorerna (Inne, Ute, Havet).
+/// Sidhuvud med husets namn, sensorerna (Inne, Ute, Havet) och knappen som byter språk.
 struct Header: View {
+    @Environment(PortalModel.self) private var model
     let status: Status?
 
     var body: some View {
-        HStack(alignment: .firstTextBaseline, spacing: 40) {
-            Text(status?.house ?? "Mormorshus").font(.largeTitle.bold())
+        HStack(alignment: .center, spacing: 32) {
+            Text(status?.house ?? "Mormorshus").font(.largeTitle.bold()).lineLimit(1).fixedSize()
             Spacer()
             ForEach(status?.sensors ?? [], id: \.name) { s in
                 HStack(spacing: 10) {
@@ -55,13 +77,26 @@ struct Header: View {
                     Text(sensorValue(s)).monospacedDigit().bold()
                 }
                 .font(.title3)
+                .lineLimit(1)
+                .fixedSize()
+            }
+            // Visas på det andra språket, så att den går att hitta för den som inte kan det här.
+            Button {
+                model.lang = model.lang.other
+            } label: {
+                Label(model.lang == .sv ? "English" : "Svenska", systemImage: "globe")
+                    .font(.callout.bold())
+                    .lineLimit(1)
+                    .fixedSize()
             }
         }
+        // Hela raden fångar fokus, så att man hamnar på språkknappen på väg ner från flikarna.
+        .focusSection()
     }
 
     private func sensorValue(_ s: Status.Sensor) -> String {
         guard let v = s.value else { return "–" }
-        let n = Double(v).map { fmt($0) } ?? v
+        let n = Double(v).map { fmt($0, model.lang) } ?? v
         return s.unit == "°C" ? "\(n)°" : "\(n) \(s.unit ?? "")"
     }
 }
@@ -82,7 +117,13 @@ struct Page<Content: View>: View {
                 if needsStatus && model.status == nil && model.connectionError == nil {
                     ProgressView().frame(maxWidth: .infinity)
                 } else {
-                    content(model.status)
+                    // Fullbredd, så att Ned från språkknappen alltid hittar något även när
+                    // det som går att markera står till vänster (Bredband, Info).
+                    VStack(alignment: .leading, spacing: 30) {
+                        content(model.status)
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .focusSection()
                 }
             }
             .padding(.horizontal, 80)

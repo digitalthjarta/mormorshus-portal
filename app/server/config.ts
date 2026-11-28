@@ -1,5 +1,6 @@
 import { readFileSync, existsSync } from "node:fs";
 import { parse } from "yaml";
+import { parseText, type Text } from "./i18n.ts";
 
 export type Season = "heat" | "cool";
 export type SeasonMode = "auto" | Season;
@@ -8,8 +9,8 @@ export type Action = { action: string; data: Record<string, unknown> };
 
 export type Preset = {
   id: string;
-  name: string;
-  description?: string;
+  name: Text;
+  description?: Text;
   icon?: string;
   heat?: Action[];
   cool?: Action[];
@@ -17,10 +18,11 @@ export type Preset = {
 
 // temperature: optional sensor that shows the current temperature for this row,
 // for devices without their own reading (e.g. a radiator on a smart switch).
-export type Entry = { entity: string; name: string; temperature?: string };
+// name can be a plain string (Swedish) or { sv: …, en: … }, like every visible text in portal.yaml.
+export type Entry = { entity: string; name: Text; temperature?: string };
 
 export type PortalConfig = {
-  house_name: string;
+  house_name: Text;
   public_url: string;
   timezone: string;
   step_delay_ms: number;
@@ -51,7 +53,7 @@ function entries(raw: unknown, key: string): Entry[] {
     if (e.temperature != null && (typeof e.temperature !== "string" || !ENTITY.test(e.temperature))) {
       fail(`${key}[${i}].temperature är ogiltig`);
     }
-    return { entity: e.entity, name: String(e.name ?? e.entity), temperature: e.temperature };
+    return { entity: e.entity, name: parseText(e.name ?? e.entity, `${key}[${i}].name`, fail), temperature: e.temperature };
   });
 }
 
@@ -80,8 +82,8 @@ export function parseConfig(text: string): PortalConfig {
     seen.add(p.id);
     const preset: Preset = {
       id: p.id,
-      name: String(p.name ?? p.id),
-      description: p.description ? String(p.description) : undefined,
+      name: parseText(p.name ?? p.id, `presets.${p.id}.name`, fail),
+      description: p.description ? parseText(p.description, `presets.${p.id}.description`, fail) : undefined,
       icon: p.icon ? String(p.icon) : undefined,
       heat: actions(p.heat, `presets.${p.id}.heat`),
       cool: actions(p.cool, `presets.${p.id}.cool`),
@@ -101,7 +103,7 @@ export function parseConfig(text: string): PortalConfig {
   }
 
   return {
-    house_name: String(raw.house_name ?? "Huset"),
+    house_name: parseText(raw.house_name ?? "Huset", "house_name", fail),
     public_url: String(raw.public_url ?? "http://portal.local/"),
     timezone: String(raw.timezone ?? "Europe/Stockholm"),
     step_delay_ms: Number(raw.step_delay_ms ?? 300),

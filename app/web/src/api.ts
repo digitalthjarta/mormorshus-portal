@@ -1,3 +1,5 @@
+import { lang, t } from "./i18n.ts";
+
 export type Status = {
   house: string;
   season: "heat" | "cool";
@@ -19,21 +21,29 @@ export type Status = {
 export type InfoSummary = { slug: string; title: string; summary?: string; icon?: string };
 export type InfoPage = InfoSummary & { html: string };
 
+// Every call says which language the texts from portal.yaml and the info pages should be in.
+const withLang = (url: string) => `${url}${url.includes("?") ? "&" : "?"}lang=${lang}`;
+
 async function get<T>(url: string): Promise<T> {
-  const res = await fetch(url, { cache: "no-store" });
-  if (!res.ok) throw new Error(`Kunde inte hämta (${res.status})`);
+  const res = await fetch(withLang(url), { cache: "no-store" });
+  if (!res.ok) throw new Error(t(`Kunde inte hämta (${res.status})`, `Could not load (${res.status})`));
   return res.json();
 }
 
 async function post(url: string, body: unknown = {}): Promise<void> {
-  const res = await fetch(url, {
+  const res = await fetch(withLang(url), {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(body),
   });
   if (!res.ok) {
     const data = await res.json().catch(() => ({}));
-    throw new Error(data.error ?? (data.errors?.length ? "Alla enheter svarade inte. Försök igen om en stund." : `Fel (${res.status})`));
+    throw new Error(
+      data.error ??
+        (data.errors?.length
+          ? t("Alla enheter svarade inte. Försök igen om en stund.", "Not all devices responded. Please try again in a moment.")
+          : t(`Fel (${res.status})`, `Error (${res.status})`)),
+    );
   }
 }
 

@@ -1,5 +1,10 @@
 # Portalens konfiguration. Ändra här, höj version i portal/config.yaml och pusha.
 #
+# Texter som gästerna ser kan skrivas på två sätt:
+#   name: Köket                          (bara svenska)
+#   name: { sv: Köket, en: Kitchen }     (svenska och engelska)
+# Saknas engelska visas svenskan.
+#
 # Entity-ID:n nedan är EXEMPEL. Byt till dina riktiga under
 # Inställningar → Enheter och tjänster → Entiteter i Home Assistant.
 
@@ -20,25 +25,25 @@ season:
 # Av = turn_off, på = värme (eller kyla på sommaren om enheten klarar det).
 climate:
   - entity: climate.varmepump
-    name: Värmepump
+    name: { sv: Värmepump, en: Heat pump }
   - entity: climate.badrum
-    name: Golvvärme
+    name: { sv: Golvvärme, en: Floor heating }
   - entity: climate.mill_g3_kok
-    name: Köket
+    name: { sv: Köket, en: Kitchen }
   # Vanligt element på en smart brytare, bara på/av, så det ligger inte i presets.
   # temperature visar en separat sensor.
   - entity: switch.signify_netherlands_b_v_lom007_switch
-    name: Element sovrum
+    name: { sv: Element sovrum, en: Bedroom radiator }
     temperature: sensor.sovrum_klimat_temperatur
 
 # Visas i sidhuvudet.
 sensors:
   - entity: sensor.medeltemperatur_overvaning
-    name: Inne
+    name: { sv: Inne, en: Inside }
   - entity: sensor.lumi_lumi_weather_ff9d4708_temperature
-    name: Ute
+    name: { sv: Ute, en: Outside }
   - entity: sensor.badtemperatur_hamnen
-    name: Havet
+    name: { sv: Havet, en: Sea }
 
 # Varje preset sätter allt på en gång. "heat" används på vintern, "cool" på sommaren.
 # Saknas en av dem används den andra.
@@ -46,8 +51,8 @@ sensors:
 # Portalen visar en preset som aktiv när HA:s läge stämmer med alla rader.
 presets:
   - id: av
-    name: Av
-    description: Huset står tomt
+    name: { sv: Av, en: "Off" }
+    description: { sv: Huset står tomt, en: Nobody is staying }
     icon: power
     heat:
       # Frostskydd: låt värmepumpen hålla lägsta värme i stället för att stänga av helt,
@@ -63,8 +68,8 @@ presets:
         data: { entity_id: [climate.varmepump, climate.badrum, climate.mill_g3_kok], hvac_mode: "off" }
 
   - id: kallare
-    name: Svalare
-    description: Bra för sömn
+    name: { sv: Svalare, en: Cooler }
+    description: { sv: Bra för sömn, en: Good for sleeping }
     icon: snow
     heat:
       - action: climate.set_temperature
@@ -80,8 +85,8 @@ presets:
         data: { entity_id: [climate.badrum, climate.mill_g3_kok], hvac_mode: "off" }
 
   - id: normalt
-    name: Normalt
-    description: Behagligt för de flesta
+    name: { sv: Normalt, en: Normal }
+    description: { sv: Behagligt för de flesta, en: Comfortable for most }
     icon: home
     heat:
       - action: climate.set_temperature
@@ -97,8 +102,8 @@ presets:
         data: { entity_id: [climate.badrum, climate.mill_g3_kok], hvac_mode: "off" }
 
   - id: varmare
-    name: Varmare
-    description: Extra mysigt
+    name: { sv: Varmare, en: Warmer }
+    description: { sv: Extra mysigt, en: Extra cosy }
     icon: sun
     heat:
       - action: climate.set_temperature

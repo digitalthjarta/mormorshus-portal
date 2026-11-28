@@ -62,6 +62,8 @@ struct APIError: LocalizedError {
 /// och kan bara göra det som står i content/portal.yaml.
 struct PortalAPI: Sendable {
     let base: URL
+    /// Språket för texterna från portal.yaml och felmeddelandena.
+    var lang: Lang = .sv
 
     /// Adressen QR-koderna pekar på (alltid den riktiga, även i simulatorn).
     static let publicURL: URL = {
@@ -93,16 +95,21 @@ struct PortalAPI: Sendable {
     func climate(_ id: Int, on: Bool) async throws { try await post("api/climate/\(id)", body: ["on": on]) }
     func broadband(on: Bool) async throws { try await post("api/broadband", body: ["on": on]) }
 
+    private func url(_ path: String) -> URL {
+        base.appending(path: path).appending(queryItems: [URLQueryItem(name: "lang", value: lang.rawValue)])
+    }
+
     private func get<T: Decodable>(_ path: String) async throws -> T {
-        let (data, res) = try await session.data(from: base.appending(path: path))
+        let (data, res) = try await session.data(from: url(path))
         guard (res as? HTTPURLResponse)?.statusCode == 200 else {
-            throw APIError(message: "Kunde inte hämta (\((res as? HTTPURLResponse)?.statusCode ?? 0))")
+            let code = (res as? HTTPURLResponse)?.statusCode ?? 0
+            throw APIError(message: lang.t("Kunde inte hämta (\(code))", "Could not load (\(code))"))
         }
         return try JSONDecoder().decode(T.self, from: data)
     }
 
     private func post(_ path: String, body: [String: Bool]) async throws {
-        var req = URLRequest(url: base.appending(path: path))
+        var req = URLRequest(url: url(path))
         req.httpMethod = "POST"
         req.setValue("application/json", forHTTPHeaderField: "Content-Type")
         req.httpBody = try JSONEncoder().encode(body)
@@ -112,8 +119,11 @@ struct PortalAPI: Sendable {
             struct Body: Decodable { let error: String?; let errors: [String]? }
             let b = try? JSONDecoder().decode(Body.self, from: data)
             if let e = b?.error { throw APIError(message: e) }
-            if b?.errors?.isEmpty == false { throw APIError(message: "Alla enheter svarade inte. Försök igen om en stund.") }
-            throw APIError(message: "Fel (\(code))")
+            if b?.errors?.isEmpty == false {
+                throw APIError(message: lang.t("Alla enheter svarade inte. Försök igen om en stund.",
+                                               "Not all devices responded. Please try again in a moment."))
+            }
+            throw APIError(message: lang.t("Fel (\(code))", "Error (\(code))"))
         }
     }
 }

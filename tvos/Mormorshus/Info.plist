@@ -27,6 +27,8 @@
 			<string>Handdukstork</string>
 			<key>name</key>
 			<string>Handdukstork</string>
+			<key>name_en</key>
+			<string>Towel warmer</string>
 		</dict>
 	</array>
 	<key>NSAppTransportSecurity</key>

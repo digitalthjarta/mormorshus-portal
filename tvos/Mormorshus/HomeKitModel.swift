@@ -12,16 +12,20 @@ final class HomeKitModel: NSObject {
     struct Switch: Identifiable {
         /// Namnet i Hem-appen.
         let id: String
-        /// Namnet gästerna ser.
-        let name: String
+        /// Namnet gästerna ser, på svenska och (om det finns) engelska.
+        let nameSv: String
+        let nameEn: String?
         let room: String?
+
+        func name(_ lang: Lang) -> String { lang == .en ? nameEn ?? nameSv : nameSv }
         var isOn = false
         var available = false
     }
 
     private(set) var switches: [Switch]
     private(set) var switching: String?
-    var message: Message?
+    /// Brytaren som inte svarade senast. Vyn visar felet på rätt språk.
+    private(set) var failed: Switch?
 
     @ObservationIgnored private var manager: HMHomeManager?
     @ObservationIgnored private var power: [String: HMCharacteristic] = [:]
@@ -32,7 +36,7 @@ final class HomeKitModel: NSObject {
         let config = Bundle.main.object(forInfoDictionaryKey: "HomeKitSwitches") as? [[String: String]] ?? []
         switches = config.compactMap { d in
             guard let accessory = d["accessory"] else { return nil }
-            return Switch(id: accessory, name: d["name"] ?? accessory, room: d["room"])
+            return Switch(id: accessory, nameSv: d["name"] ?? accessory, nameEn: d["name_en"], room: d["room"])
         }
         super.init()
         if mock {
@@ -60,7 +64,7 @@ final class HomeKitModel: NSObject {
     func toggle(_ s: Switch) async {
         guard switching == nil, s.available else { return }
         switching = s.id
-        message = nil
+        failed = nil
         defer { switching = nil }
         if mock {
             try? await Task.sleep(for: .seconds(1))
@@ -72,8 +76,8 @@ final class HomeKitModel: NSObject {
             try await done { c.writeValue(!s.isOn, completionHandler: $0) }
             update(s.id, c)
         } catch {
-            log.error("Kunde inte ändra \(s.name, privacy: .public): \(error.localizedDescription, privacy: .public)")
-            message = Message(ok: false, text: "\(s.name) svarade inte. Försök igen om en stund.")
+            log.error("Kunde inte ändra \(s.id, privacy: .public): \(error.localizedDescription, privacy: .public)")
+            failed = s
         }
     }
 

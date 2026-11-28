@@ -6,7 +6,9 @@ import CoreImage.CIFilterBuiltins
 struct InfoView: View {
     @Environment(PortalModel.self) private var model
     @FocusState private var focused: String?
-    @State private var selected: InfoSummary?
+    /// Slug för den markerade sidan. Titeln slås upp i model.info, så att den följer språket.
+    @State private var slug: String?
+    private var selected: InfoSummary? { model.info?.first { $0.slug == slug } }
 
     var body: some View {
         Page(needsStatus: false) { _ in
@@ -17,7 +19,7 @@ struct InfoView: View {
         }
         .task { await model.loadInfo() }
         .onChange(of: focused) { _, slug in
-            if let slug { selected = model.info?.first { $0.slug == slug } }
+            if let new = slug { self.slug = new }
         }
     }
 
@@ -30,11 +32,11 @@ struct InfoView: View {
 
     private var list: some View {
         VStack(alignment: .leading, spacing: 20) {
-            Text("Info om huset").font(.title2.bold())
+            Text(model.t("Info om huset", "About the house")).font(.title2.bold())
             if let items = model.info {
                 ForEach(items) { i in
                     Button {
-                        selected = i
+                        slug = i.slug
                     } label: {
                         HStack(spacing: 24) {
                             Image(systemName: symbol(i.icon)).font(.title2).frame(width: 50)
@@ -62,8 +64,8 @@ struct InfoView: View {
                 .frame(width: 420, height: 420)
                 .padding(24)
                 .background(.white, in: .rect(cornerRadius: 24))
-            Text(selected?.title ?? "Alla infosidor").font(.title3.bold())
-            Text("Skanna med mobilen på husets wifi").foregroundStyle(.secondary)
+            Text(selected?.title ?? model.t("Alla infosidor", "All info pages")).font(.title3.bold())
+            Text(model.t("Skanna med mobilen på husets wifi", "Scan with your phone on the house wifi")).foregroundStyle(.secondary)
             Text(url.absoluteString).font(.caption).foregroundStyle(.secondary)
         }
         .frame(maxWidth: .infinity)
