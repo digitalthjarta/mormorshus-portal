@@ -1,0 +1,56 @@
+name: Mormorshus
+options:
+  bundleIdPrefix: se.digitalthjarta
+  deploymentTarget:
+    tvOS: "18.0"
+  createIntermediateGroups: true
+settings:
+  base:
+    DEVELOPMENT_TEAM: YZ33K5J9JD
+    CODE_SIGN_STYLE: Automatic
+    SWIFT_VERSION: "6.0"
+    MARKETING_VERSION: "1.0"
+    CURRENT_PROJECT_VERSION: "1"
+    # Adressen appen pratar med och som QR-koden pekar på.
+    # I simulatorn används http://localhost:8080 (npm run dev).
+    PORTAL_URL: http://portal.mormorshus
+targets:
+  Mormorshus:
+    type: application
+    platform: tvOS
+    sources:
+      - Mormorshus
+    entitlements:
+      path: Mormorshus/Mormorshus.entitlements
+      properties:
+        com.apple.developer.homekit: true
+    info:
+      path: Mormorshus/Info.plist
+      properties:
+        CFBundleDisplayName: Mormorshus
+        CFBundleDevelopmentRegion: sv
+        PortalURL: $(PORTAL_URL)
+        UILaunchScreen: {}
+        UIRequiredDeviceCapabilities: [arm64]
+        UIUserInterfaceStyle: Automatic
+        NSLocalNetworkUsageDescription: Appen styr värme och bredband via portalen på husets nät.
+        NSHomeKitUsageDescription: Appen slår på och av handdukstorken via Apple Hem.
+        # Strömbrytare i Apple Hem som gäster får styra. "accessory" är namnet i Hem-appen
+        # (tillbehöret eller dess strömbrytare), "room" kan läggas till om namnet finns i flera rum,
+        # och "name" är det gästerna ser. Apple ger inte appar serienummer, så matchningen går på namn.
+        # Allt annat i hemmet visas inte.
+        HomeKitSwitches:
+          - accessory: Handdukstork
+            name: Handdukstork
+        NSAppTransportSecurity:
+          NSAllowsLocalNetworking: true
+          NSExceptionDomains:
+            mormorshus:
+              NSIncludesSubdomains: true
+              NSExceptionAllowsInsecureHTTPLoads: true
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: se.digitalthjarta.mormorshus.tv
+        ASSETCATALOG_COMPILER_APPICON_NAME: App Icon & Top Shelf Image
+        TARGETED_DEVICE_FAMILY: "3"
+        GENERATE_INFOPLIST_FILE: false

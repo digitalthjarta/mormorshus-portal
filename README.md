@@ -96,3 +96,45 @@ Tillägget lyssnar på port 80. Kolla att inget annat tillägg (till exempel NGI
 - Privat wifi: `http://portal.mormorshus` fungerar.
 - Gäst-wifi: portalen fungerar, men `http://<pi-ip>:8123` gör det inte.
 - Mobildata: portalen nås inte.
+
+## Apple TV
+
+`tvos/` innehåller en app för Apple TV med samma värme- och bredbandsstyrning som webben. Den anropar portalens API på `http://portal.mormorshus`, precis som mobilerna, så den behöver ingen token och kommer inte åt något annat i Home Assistant. Infosidorna visas som QR-koder som gästen skannar med mobilen. Markerar man en sida i listan pekar koden direkt på den.
+
+Apple TV:n ska sitta på det interna nätet och använda gatewayen som DNS.
+
+### Bygga
+
+```bash
+brew install xcodegen
+```
+
+```bash
+cd tvos && xcodegen && open Mormorshus.xcodeproj
+```
+
+Projektfilen genereras från `tvos/project.yml` och ligger inte i git. Kör `xcodegen` igen när du lagt till eller tagit bort filer.
+
+I simulatorn pratar appen med `http://localhost:8080`, alltså `npm run dev`. Ikonerna byggs från SVG:erna i `tvos/icon/` med `tvos/icon/render.sh` (kräver ImageMagick).
+
+### Installera på Apple TV
+
+Appen ligger inte i App Store och installeras direkt från Xcode. Macen och Apple TV:n måste vara på samma nät första gången.
+
+1. Apple TV: Inställningar → Fjärrkontroller och enheter → **Fjärrapp och enheter**.
+2. Xcode: Window → Devices and Simulators. Apple TV:n syns under *Discovered*. Välj den och skriv in koden som visas på TV:n.
+3. Välj Apple TV:n som mål i Xcode och tryck ⌘R.
+
+Utvecklingsprofilen gäller i ett år. Sedan startar appen inte längre, och då gör du om steg 3. Lägg gärna en påminnelse i kalendern.
+
+Vill du ändra adressen, till exempel till Pi:ns IP om DNS strular, ändrar du `PORTAL_URL` i `tvos/project.yml`.
+
+### Handdukstorken via Apple Hem
+
+Handdukstorken (Plejd) är parkopplad med Apple Hem och inte med Home Assistant. Därför styr appen den direkt via HomeKit och inte via portalen. Den visas som en egen rad under *Just nu* på Värme-fliken. Det finns bara i Apple TV-appen, inte på webben.
+
+- Vilka tillbehör som visas står under `HomeKitSwitches` i `tvos/project.yml`. `accessory` är namnet i Hem-appen, `room` kan läggas till om samma namn finns i flera rum, och `name` är det gästerna ser. Apple lämnar inte ut serienummer till appar, så matchningen går på namn. Allt annat i hemmet visas inte i appen.
+- Apple-ID:t på Apple TV:n måste vara medlem i hemmet.
+- Första gången appen startar frågar tvOS om den får använda Hem-data. Svara **Tillåt** innan gästerna kommer. Ändras det senare görs det under Inställningar → Integritet och säkerhet → HomeKit.
+- Hittar appen inte tillbehöret står raden som *Ej tillgänglig*. Kör då appen från Xcode och titta i konsolen. Där listas alla tillbehör i hemmet med namn och rum (kategori `HomeKit`).
+- Simulatorn har inget Apple Hem. Starta appen med argumentet `-HomeKitMock YES` (Product → Scheme → Edit Scheme → Arguments) för att se raden med påhittat läge.

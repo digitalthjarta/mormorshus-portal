@@ -7,3 +7,4 @@ dist
 portal
 scripts
 **/*.test.ts
+tvos
